@@ -43,8 +43,9 @@ $('#home').onclick = () => { Snd.ui(); if (screen === 'game' && G && !G.over) co
 
 // ---------- title ----------
 document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { Snd.ui(); if (b.dataset.go === 'quick') quick(); else show(b.dataset.go); }; });
-function quick() { const pool = DATA.BOTS.filter(b => !locked(b)); begin(pool[Math.random() * pool.length | 0], null, Math.random() < 0.5 ? 1 : -1, 'casual', true); }
+function quick() { const pool = DATA.BOTS.filter(b => !locked(b) && !hidden(b)); begin(pool[Math.random() * pool.length | 0], null, Math.random() < 0.5 ? 1 : -1, 'casual', true); }
 const locked = b => b.id === 'landlord' && !save.cheat && save.story < 5;
+const hidden = b => b.id === 'gotham' && !save.rook && !save.cheat; // typing ROOK on the title screen finds him
 const botRank = () => save.cheat && save.botEdit ? save.botLoad.slice() : STD_L.slice();
 function begin(bot, story, me, mode, skipLoadout) {
   const go = () => { const mine = fixRank(save.load); startGame({ bot, me, mode, story, setup: me > 0 ? { w: mine, b: botRank() } : { w: botRank(), b: mine } }); };
@@ -60,7 +61,7 @@ document.querySelectorAll('[data-side],[data-mode]').forEach(b => {
   b.onclick = () => { if (b.dataset.side) save.side = b.dataset.side; else save.mode = b.dataset.mode; persist(); syncSeg(); Snd.ui(); };
 });
 function renderCards() {
-  $('#cards').innerHTML = DATA.BOTS.map(b => {
+  $('#cards').innerHTML = DATA.BOTS.filter(b => !hidden(b)).map(b => {
     const lock = locked(b);
     return `<button class="bc${lock ? ' locked' : ''}" data-bot="${b.id}"><span class="tt">${lock ? 'Clear the boiler room in Story Mode first.' : ''}</span><div class="ava">${DATA.face(b.id)}</div><b>${lock ? '???' : b.name}</b><span class="elo">${b.elo} Elo</span><span class="tg">${lock ? 'owner of the house' : b.tag}</span></button>`;
   }).join('');
@@ -200,7 +201,7 @@ $('#cReset').onclick = () => confirmBox('Wipe all progress and unlocks?', () => 
   toast('<div>PROGRESS WIPED<small>new night, who dis</small></div>');
 });
 
-// ---------- keys: KEG, konami, escape, cutscenes ----------
+// ---------- keys: KEG, konami, ROOK, escape, cutscenes ----------
 const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';
 let keys = [];
 addEventListener('keydown', e => {
@@ -208,6 +209,10 @@ addEventListener('keydown', e => {
   keys = keys.concat(e.key.length === 1 ? e.key.toLowerCase() : e.key).slice(-10);
   const s = keys.join(' ');
   if (s.endsWith('k e g') || s === KONAMI) { keys = []; Snd.init(); if (!$('#door').classList.contains('on')) openCheat(); }
+  if (s.endsWith('r o o k') && screen === 'title') {
+    keys = []; save.rook = true; persist(); Snd.init(); Snd.slam();
+    toast(`<div class="ava" style="width:46px">${DATA.face('gotham', 'smirk')}</div><div>I AM BEHIND YOU<small>Evil Gotham joined the roster.</small></div>`);
+  }
   if (e.key === 'Escape') for (const id of ['confirm', 'cheat', 'loadout']) if ($('#' + id).classList.contains('on')) { closeModal(id); break; }
   if ($('#cut').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextCut(); }
 });
