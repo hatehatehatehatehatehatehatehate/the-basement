@@ -44,8 +44,9 @@ $('#home').onclick = () => { Snd.ui(); if (screen === 'game' && G && !G.over) co
 // ---------- title ----------
 document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { Snd.ui(); if (b.dataset.go === 'quick') quick(); else show(b.dataset.go); }; });
 function quick() { const pool = DATA.BOTS.filter(b => !locked(b) && !hidden(b)); begin(pool[Math.random() * pool.length | 0], null, Math.random() < 0.5 ? 1 : -1, 'casual', true); }
-const locked = b => b.id === 'landlord' && !save.cheat && save.story < 5;
 const hidden = b => b.id === 'gotham' && !save.rook && !save.cheat; // typing ROOK on the title screen finds him
+const nextRoom = i => { while (DATA.STORY[i] && hidden(DATA.bot(DATA.STORY[i].bot))) i++; return i; }; // story skips his boiler room while he's hidden
+const locked = b => b.id === 'landlord' && !save.cheat && nextRoom(save.story) < 5;
 const botRank = () => save.cheat && save.botEdit ? save.botLoad.slice() : STD_L.slice();
 function begin(bot, story, me, mode, skipLoadout) {
   const go = () => { const mine = fixRank(save.load); startGame({ bot, me, mode, story, setup: me > 0 ? { w: mine, b: botRank() } : { w: botRank(), b: mine } }); };
@@ -63,7 +64,7 @@ document.querySelectorAll('[data-side],[data-mode]').forEach(b => {
 function renderCards() {
   $('#cards').innerHTML = DATA.BOTS.filter(b => !hidden(b)).map(b => {
     const lock = locked(b);
-    return `<button class="bc${lock ? ' locked' : ''}" data-bot="${b.id}"><span class="tt">${lock ? 'Clear the boiler room in Story Mode first.' : ''}</span><div class="ava">${DATA.face(b.id)}</div><b>${lock ? '???' : b.name}</b><span class="elo">${b.elo} Elo</span><span class="tg">${lock ? 'owner of the house' : b.tag}</span></button>`;
+    return `<button class="bc${lock ? ' locked' : ''}" data-bot="${b.id}"><span class="tt">${lock ? 'Reach his office in Story Mode first.' : ''}</span><div class="ava">${DATA.face(b.id)}</div><b>${lock ? '???' : b.name}</b><span class="elo">${b.elo} Elo</span><span class="tg">${lock ? 'owner of the house' : b.tag}</span></button>`;
   }).join('');
   syncSeg();
 }
@@ -116,14 +117,14 @@ function loadout(go) {
 
 // ---------- story ----------
 function renderRooms() {
-  const n = DATA.STORY.length;
-  $('#rooms').innerHTML = DATA.STORY.map((r, i) => {
-    const b = DATA.bot(r.bot), f = DATA.FAIRY.find(x => x.l === b.unlock), own = save.unl.includes(b.unlock), lock = i > save.story, cur = i === save.story;
+  const at = nextRoom(save.story), vis = DATA.STORY.map((r, i) => [r, i]).filter(([r]) => !hidden(DATA.bot(r.bot))), n = vis.length;
+  $('#rooms').innerHTML = vis.map(([r, i], k) => {
+    const b = DATA.bot(r.bot), f = DATA.FAIRY.find(x => x.l === b.unlock), own = save.unl.includes(b.unlock), lock = i > at, cur = i === at;
     return `<li class="room${lock ? ' locked' : ''}${cur ? ' cur' : ''}"><div class="ava">${lock ? '' : DATA.face(b.id)}</div>
-      <div><span class="t">${b.time} · room ${i + 1} of ${n}</span><h3>${b.room}</h3><span>${lock ? '???' : `${b.name} · ${b.elo}`}</span>
+      <div><span class="t">${b.time} · room ${k + 1} of ${n}</span><h3>${b.room}</h3><span>${lock ? '???' : `${b.name} · ${b.elo}`}</span>
       <div class="rw">${DATA.piece(E.T[b.unlock], 1, own ? '' : 'z')} Reward: ${own ? f.name : 'a locked piece'}</div></div>
-      ${lock ? '<span class="st">Locked</span>' : `<button class="go${cur ? ' big' : ''}" data-room="${i}">${i < save.story ? 'Replay' : 'Enter'}</button>`}</li>`;
-  }).join('') + (save.story >= n ? '<li class="room cur"><div></div><div><span class="t">4:12 AM</span><h3>Lights on</h3><span>You cleared the basement.</span></div><button class="go" data-end="1">Watch the ending</button></li>' : '');
+      ${lock ? '<span class="st">Locked</span>' : `<button class="go${cur ? ' big' : ''}" data-room="${i}">${save.beat[b.id] ? 'Replay' : 'Enter'}</button>`}</li>`;
+  }).join('') + (at >= DATA.STORY.length ? '<li class="room cur"><div></div><div><span class="t">4:12 AM</span><h3>Lights on</h3><span>You cleared the basement.</span></div><button class="go" data-end="1">Watch the ending</button></li>' : '');
 }
 $('#rooms').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -157,7 +158,7 @@ $('#rAgain').onclick = () => { closeModal('result'); startGame({ bot: G.bot, me:
 $('#rNext').onclick = () => {
   closeModal('result'); const g = G, i = g.story;
   if (!g.result.win) return cutscene([[g.bot.id, g.bot.lines.retry]], () => startGame({ bot: g.bot, me: 1, mode: g.mode, story: i, setup: g.setupL }));
-  if (i + 1 < DATA.STORY.length) playRoom(i + 1); else ending();
+  const j = nextRoom(i + 1); if (j < DATA.STORY.length) playRoom(j); else ending();
 };
 
 // ---------- piece locker ----------
