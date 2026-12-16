@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Basement</title>
+<meta name="claude:search" content="A black-and-white chess game set in a 2am frat party basement. Play six trash-talking bot opponents, unlock ten fairy chess pieces like the Amazon, Nightrider and Grasshopper, build custom loadouts and clear a short story campaign. Styled like a moody party poster with disco-ball light, haze, marker graffiti and a muffled bass line. Also known as fairy chess, chess variants or chess against the computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101010"/><stop offset="1" stop-color="#070707"/></linearGradient>
+    <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151515"/><stop offset="1" stop-color="#040404"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".25" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bok"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <pattern id="block" width="180" height="76" patternUnits="userSpaceOnUse"><path d="M0 .5H180M0 38.5H180M90 0V38M.5 38V76M180 38V76" stroke="#fff" stroke-opacity=".045" fill="none"/></pattern>
+    <clipPath id="ballClip"><circle cx="800" cy="150" r="38"/></clipPath>
+  </defs>
+  <rect width="1600" height="900" fill="url(#wallG)"/>
+  <rect y="84" width="1600" height="676" fill="url(#block)"/>
+  <ellipse class="flick" cx="600" cy="300" rx="520" ry="330" fill="url(#glow)" opacity=".55"/>
+  <!-- ceiling, joists, pipes -->
+  <rect width="1600" height="84" fill="#040404"/>
+  <g fill="none" stroke="#fff">
+    <path d="M0 84H1600" stroke-opacity=".18"/>
+    <path d="M-10 58H1610" stroke-width="16" stroke-opacity=".07"/><path d="M-10 52H1610" stroke-opacity=".3"/>
+    <path d="M-10 30H1610" stroke-width="9" stroke-opacity=".06"/><path d="M-10 27H1610" stroke-opacity=".22"/>
+    <path d="M1460 58V700Q1460 730 1490 730H1610" stroke-width="16" stroke-opacity=".07"/><path d="M1454 58V700Q1454 724 1478 724H1610" stroke-opacity=".28"/>
+    <g stroke-opacity=".3"><rect x="1440" y="300" width="40" height="22" rx="3"/><circle cx="1460" cy="290" r="14"/><path d="M1446 290H1474M1460 276V304"/></g>
+    <g stroke-opacity=".2"><path d="M160 0V84M480 0V84M1120 0V84"/></g>
+  </g>
+  <!-- graffiti -->
+  <g class="graf" fill="#fff">
+    <text x="120" y="300" font-size="66" transform="rotate(-8 120 300)" opacity=".55">W RIZZ</text>
+    <text x="1030" y="250" font-size="44" transform="rotate(4 1030 250)" opacity=".5">NO QUEEN NO PARTY</text>
+    <text x="640" y="430" font-size="36" transform="rotate(-6 640 430)" opacity=".38">e4 OR DIE</text>
+    <text x="200" y="470" font-size="24" transform="rotate(7 200 470)" opacity=".35">KEVIN WAS HERE</text>
+    <text x="860" y="610" font-size="22" transform="rotate(-2 860 610)" opacity=".3">the board is sticky. play anyway.</text>
+    <text x="1190" y="540" font-size="26" transform="rotate(-4 1190 540)" opacity=".45">DONT OPEN THE FRIDGE</text>
+    <text x="1300" y="380" font-size="30" transform="rotate(3 1300 380)" opacity=".3">|||| |||| ||</text>
+    <text x="900" y="350" font-size="20" transform="rotate(5 900 350)" opacity=".28">sac the queen. trust.</text>
+    <path d="M1180 556q60 18 120 4" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/>
+  </g>
+  <!-- string lights -->
+  <path d="M40 104Q420 190 800 112T1560 104" fill="none" stroke="#fff" stroke-opacity=".25"/>
+  <g id="lights"></g>
+  <!-- disco ball -->
+  <path d="M800 84V112" stroke="#fff" stroke-opacity=".4"/>
+  <circle cx="800" cy="150" r="38" fill="#0c0c0c" stroke="#fff" stroke-opacity=".6"/>
+  <g clip-path="url(#ballClip)" stroke="#fff" stroke-opacity=".28" fill="none">
+    <path d="M762 132H838M762 150H838M762 168H838M770 118H830M770 182H830"/><path d="M800 112V188M782 112Q772 150 782 188M818 112Q828 150 818 188M768 120Q752 150 768 180M832 120Q848 150 832 180"/>
+  </g>
+  <circle class="spark" cx="786" cy="136" r="5" fill="#fff"/><circle class="spark s2" cx="814" cy="160" r="3" fill="#fff"/>
+  <!-- the one bulb -->
+  <path d="M600 84V150" stroke="#fff" stroke-opacity=".5"/>
+  <rect x="593" y="148" width="14" height="12" fill="#222" stroke="#fff" stroke-opacity=".5"/>
+  <g class="flick"><circle cx="600" cy="172" r="160" fill="url(#glow)"/><circle cx="600" cy="172" r="12" fill="#fff"/></g>
+  <!-- floor -->
+  <rect y="760" width="1600" height="140" fill="url(#floorG)"/>
+  <path d="M0 760H1600" stroke="#fff" stroke-opacity=".16"/>
+  <g fill="#fff" fill-opacity=".03" stroke="#fff" stroke-opacity=".08">
+    <ellipse cx="420" cy="830" rx="90" ry="12"/><ellipse cx="930" cy="860" rx="140" ry="16"/><ellipse cx="1300" cy="815" rx="70" ry="9"/>
+  </g>
+  <!-- couch -->
+  <g fill="#0b0b0b" stroke="#fff" stroke-opacity=".3" stroke-width="2">
+    <path d="M60 600Q60 560 100 560H460Q500 560 500 600V700H60Z"/>
+    <path d="M30 640Q30 610 60 610H90V760H30Z"/><path d="M470 610H500Q530 610 530 640V760H470Z"/>
+    <path d="M90 690H470V760H90Z"/><path d="M90 690Q180 676 280 690Q380 676 470 690"/>
+    <path d="M40 760V780M520 760V780"/>
+  </g>
+  <!-- keg + cups -->
+  <g fill="#0b0b0b" stroke="#fff" stroke-opacity=".3" stroke-width="2">
+    <rect x="570" y="660" width="80" height="110" rx="10"/><path d="M570 690H650M570 740H650"/><path d="M600 660V640H620V660"/>
+    <path d="M700 762l4-26h18l4 26z"/><path d="M736 770l4-26h18l4 26z" transform="rotate(70 750 757)"/>
+  </g>
+  <!-- beer pong table -->
+  <g fill="#0b0b0b" stroke="#fff" stroke-opacity=".32" stroke-width="2">
+    <path d="M1010 650H1560L1590 680H980Z"/><path d="M980 680H1590V694H980Z"/>
+    <path d="M1010 694V790M1560 694V790M1040 694V770M1530 694V770"/>
+    <path d="M1285 650V680" stroke-dasharray="4 4"/>
+  </g>
+  <g fill="#0b0b0b" stroke="#fff" stroke-opacity=".45" stroke-width="1.5" id="cups"></g>
+</svg>
+<div id="haze" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="disco" aria-hidden="true"></div>
+
+<header id="bar">
+  <button id="home" class="logo-s" aria-label="Back to the title screen">THE BASEMENT</button>
+  <div class="snd">
+    <button id="rfx" class="chip" aria-pressed="false" title="Turn off flashes, strobes and shake">Reduce effects</button>
+    <button id="mute" class="chip" aria-pressed="false" aria-label="Mute">Sound on</button>
+    <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Volume">
+  </div>
+</header>
+
+<main>
+  <section id="title" class="scr">
+    <h1 class="logo">THE<br>BASEMENT</h1>
+    <p class="tag mk">chess. but it's 2am.</p>
+    <nav class="menu">
+      <button data-go="quick">Quick match</button>
+      <button data-go="story">Story mode</button>
+      <button data-go="select">Pick opponent</button>
+      <button data-go="locker">Piece locker</button>
+    </nav>
+    <button id="fridge" aria-label="Mini fridge">
+      <svg viewBox="0 0 80 110"><rect x="4" y="4" width="72" height="100" rx="6"/><path d="M4 38H76"/><rect x="62" y="12" width="5" height="18" rx="2"/><rect x="62" y="46" width="5" height="30" rx="2"/><path d="M12 92L22 80M30 96L36 84"/><rect class="stk" x="14" y="52" width="34" height="16" rx="2" transform="rotate(-6 31 60)"/><text x="31" y="63" transform="rotate(-6 31 60)">KEG</text></svg>
+    </button>
+  </section>
+
+  <section id="select" class="scr">
+    <div class="wrap">
+      <h2 class="h">Pick your opponent</h2>
+      <div class="opts">
+        <div class="seg" role="radiogroup" aria-label="Your side">
+          <button data-side="w" role="radio">White</button><button data-side="b" role="radio">Black</button><button data-side="r" role="radio">Random</button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Mode">
+          <button data-mode="casual" role="radio" title="Undo allowed">Casual</button><button data-mode="ranked" role="radio" title="No undo">Ranked</button>
+        </div>
+      </div>
+      <div id="cards" class="cards"></div>
+    </div>
+  </section>
+
+  <section id="story" class="scr">
+    <div class="wrap">
+      <h2 class="h">One night</h2>
+      <p class="sub">Six rooms. Six opponents. Clear the basement before the lights come on.</p>
+      <ol id="rooms" class="rooms"></ol>
+    </div>
+  </section>
+
+  <section id="locker" class="scr">
+    <div class="wrap">
+      <h2 class="h">Piece locker</h2>
+      <p class="sub" id="lockSum"></p>
+      <div id="lockGrid" class="lgrid"></div>
+    </div>
+  </section>
+
+  <section id="game" class="scr">
+    <div class="opp">
+      <div class="ava" id="gAva"></div>
+      <div class="who"><b id="gName"></b><span id="gElo"></span></div>
+      <div class="bubble" id="bub"><p id="bubT"></p></div>
+    </div>
+    <div class="mid">
+      <div class="evalbar" title="Evaluation"><i id="evalFill"></i><span id="evalTxt">0.0</span></div>
+      <div id="bwrap">
+        <div id="board" tabindex="0" role="application" aria-label="Chess board. Arrow keys move the cursor, Enter selects and moves, Escape cancels."></div>
+        <div id="combo" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="caps" id="capTop"></div>
+      <div class="items them" id="bItems" aria-label="Their items"></div>
+      <div class="turn" id="turn"></div>
+      <ol id="moves" class="moves" aria-label="Moves"></ol>
+      <div class="caps" id="capBot"></div>
+      <div class="items" id="items" aria-label="Your items"></div>
+      <div class="ctrl">
+        <button id="bHint">Hint</button><button id="bUndo">Undo</button><button id="bDraw">Offer draw</button><button id="bResign">Resign</button>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="grain" aria-hidden="true"></div>
+
+<div id="fx" aria-hidden="true">
+  <div id="dark"></div>
+  <div id="flash"></div>
+  <canvas id="conf"></canvas>
+  <div id="slam"></div>
+  <div id="bigface"><div class="bf-ava"></div><p class="bf-line mk"></p></div>
+  <div id="shrug" class="mk">¯\_(ツ)_/¯</div>
+  <div id="pop"></div>
+</div>
+
+<div id="door" class="modal on">
+  <div class="dframe"><div class="slab"><span class="stk s1">KEEP OUT</span><span class="stk s2">NO PARENTS</span><span class="stk s3">BYOB</span><span class="push mk">push</span><i class="knob"></i></div></div>
+  <div class="card dcard">
+    <div id="warn">
+      <h2 class="h">Heads up</h2>
+      <p>This game has <b>flashing lights, strobe effects and screen shake</b>. If you are sensitive to flashing, turn on reduced effects. You can change it any time from the top bar.</p>
+    </div>
+    <div class="row">
+      <button id="enter" class="big">Push the door</button>
+      <button id="enterRfx">Enter with reduced effects</button>
+    </div>
+  </div>
+</div>
+
+<div id="cut" class="modal" role="dialog" aria-label="Story scene">
+  <div class="card cutbox">
+    <div class="cut-ava" id="cutAva"></div>
+    <div class="cut-body"><b id="cutName"></b><p id="cutText"></p><span class="cont">click or press enter</span></div>
+  </div>
+</div>
+
+<div id="loadout" class="modal" role="dialog" aria-label="Loadout">
+  <div class="card">
+    <h2 class="h">Loadout</h2>
+    <p class="sub" id="lHint">Swap pieces into your back rank. Stay under the budget.</p>
+    <div class="lab">Your back rank <span id="budget"></span></div>
+    <div class="rank" id="myRank"></div>
+    <div id="botWrap"><div class="lab">Bot back rank <span class="mk">(cheats)</span></div><div class="rank" id="botRank"></div></div>
+    <div class="pal" id="palette"></div>
+    <div class="row"><button id="lReset">Default</button><button id="lCancel">Back</button><button id="lPlay" class="big">Play</button></div>
+  </div>
+</div>
+
+<div id="promo" class="modal" role="dialog" aria-label="Promotion">
+  <div class="card"><h2 class="h">Promote to</h2><div class="pal" id="promoPal"></div></div>
+</div>
+
+<div id="cheat" class="modal" role="dialog" aria-label="Cheat menu">
+  <div class="card">
+    <h2 class="h">The fridge</h2>
+    <p class="sub mk">you found the good stuff.</p>
+    <button id="cUnlock" class="big">Unlock everything</button>
+    <label class="tog"><input type="checkbox" id="cBudget"> No point budget</label>
+    <label class="tog"><input type="checkbox" id="cBot"> Edit the bot's loadout too</label>
+    <div class="row"><button id="cLoad">Loadout editor</button><button id="cReset">Reset progress</button><button id="cClose">Close</button></div>
+  </div>
+</div>
+
+<div id="confirm" class="modal" role="dialog" aria-label="Confirm">
+  <div class="card"><p id="cfText"></p><div class="row"><button id="cfYes" class="big">Yes</button><button id="cfNo">No</button></div></div>
+</div>
+
+<div id="result" class="modal" role="dialog" aria-label="Result">
+  <div class="card res">
+    <h2 id="rTitle"></h2>
+    <p id="rWhy" class="sub"></p>
+    <div id="rFlaw">FLAWLESS</div>
+    <dl id="rStats"></dl>
+    <div class="row"><button id="rNext" class="big">Next room</button><button id="rAgain">Rematch</button><button id="rMenu">Menu</button></div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script src="engine.js"></script>
+<script src="ai.js"></script>
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
