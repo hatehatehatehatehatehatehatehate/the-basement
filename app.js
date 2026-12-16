@@ -70,7 +70,7 @@ let hovCard = null;
 const taunt = e => {
   const c = e.target.closest('.bc'); if (!c || c === hovCard) return; hovCard = c;
   const b = DATA.bot(c.dataset.bot); if (locked(b)) return;
-  type(c.querySelector('.tt'), b.lines.taunt[0]); c.querySelector('.ava').innerHTML = DATA.face(b.id, 'smirk');
+  type(c.querySelector('.tt'), b.lines.taunt[Math.random() * b.lines.taunt.length | 0]); c.querySelector('.ava').innerHTML = DATA.face(b.id, 'smirk');
 };
 $('#cards').addEventListener('pointerover', taunt);
 $('#cards').addEventListener('focusin', taunt);

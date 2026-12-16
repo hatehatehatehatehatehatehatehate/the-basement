@@ -31,9 +31,7 @@ const CH = {
     front: '<path class="n" d="M52 97V113M68 97V111"/><path class="n" d="M88 24H97L88 33H97M100 8H106L100 14H106"/>' },
   tyler: { hair: '<path d="M35 60C33 36 45 29 60 29C75 29 87 36 85 60L82 51H38Z"/>',
     front: '<rect x="66" y="101" width="22" height="14" rx="2"/><path class="n" d="M70 108H84"/>' },
-  gotham: { back: '<path d="M14 120L28 64L46 98Z"/><path d="M106 120L92 64L74 98Z"/>',
-    hair: '<path d="M35 60C33 38 44 30 60 30C76 30 87 38 85 60C81 47 73 43 60 52C47 43 39 47 35 60Z"/>',
-    front: '<path class="n" d="M48 75Q54 70 60 74Q66 70 72 75"/><circle class="n" cx="70" cy="61" r="7.5"/><path class="n" d="M77.5 62Q86 78 80 94"/>' },
+  gotham: { img: 'gotham.jpg' },
   kevin: { hair: '<path d="M35 54C35 35 46 28 60 28C74 28 85 35 85 54Z"/><path d="M36 48L20 53L36 56"/><path class="n" d="M40 46H80"/>',
     front: '<path class="n" d="M42 99L46 120M78 99L74 120"/><path d="M90 98H106L103 120H93Z"/><path class="n" d="M91 104H105"/>' },
   ra: { hair: '<path d="M35 60C33 39 46 32 60 32C76 32 87 40 85 58C79 45 67 43 56 39C50 46 42 50 35 60Z"/>',
@@ -58,6 +56,7 @@ function face(id, mood = 'idle') {
   const eyes = c.eyes || '<circle class="f" cx="50" cy="61" r="3.2"/><circle class="f" cx="70" cy="61" r="3.2"/>';
   const extra = mood === 'sweat' ? '<path class="f" d="M88 42q5 8 0 11q-5-3 0-11z"/><path class="f" d="M30 50q4 6 0 8q-4-2 0-8z"/>'
     : mood === 'rage' ? '<path class="n" d="M84 34l7-5M86 41l8-1M80 30l1-8"/>' : '';
+  if (c.img) return `<svg viewBox="0 0 120 120" class="av" aria-hidden="true"><image href="${c.img}" width="120" height="120"/><g>${extra}</g></svg>`;
   return `<svg viewBox="0 0 120 120" class="av" aria-hidden="true"><g>${c.back || ''}<path d="M18 120Q22 96 60 94Q98 96 102 120Z"/><path d="M52 86V98H68V86"/><ellipse cx="60" cy="64" rx="24" ry="28"/>${c.hair || ''}${eyes}<path class="n" d="${BROW[mood]}"/><path class="n" d="${MOUTH[mood]}"/>${c.front || ''}${extra}</g></svg>`;
 }
 
@@ -175,26 +174,29 @@ const BOTS = [
     decline: ['No, thank you. I\'d like to keep playing.'],
     mate: ['You\'re really good at this, you know.', 'I like your style. Honestly.'],
     retry: 'Again? Sure. I have time.' } },
-{ id: 'gotham', items: true, name: 'Evil Gotham', short: 'EVIL GOTHAM', elo: '1800', tag: 'tactical · punishing', unlock: 'C', delay: 800, resign: true,
+{ id: 'gotham', items: true, name: 'Evil Gotham', short: 'EVIL GOTHAM', elo: '1800', tag: 'chill guy · never sleeps', unlock: 'C', delay: 800, resign: true,
   room: 'The boiler room', time: '3:14 AM',
   ai: { depth: 5, time: 1200, q: 10, noise: 10, sty: { trop: 3 } },
   book: { w: ['e2e4 * g1f3 * f1c4', 'e2e4 * d2d4'], b: ['* c7c5 * d7d6 * g8f6', '* e7e5 * b8c6'] },
   lines: {
-    taunt: ['Welcome to my documentary. You play the doomed gazelle.'],
-    intro: 'Ah, the challenger. I\'ve been narrating your entire night from the shadows. Every blunder. Every bad trade. It ends here, in my boiler room.',
-    start: ['And here we observe the challenger, blissfully unaware of what\'s coming.', 'Ladies and gentlemen... a tragedy in several moves.', 'Roll the cameras. I want this one preserved for science.'],
-    good: ['Hm. A real move. I\'ll allow it in the director\'s cut.', 'Oh? The gazelle has teeth. Interesting.', 'Fine. FINE. That was correct. Don\'t get used to it.'],
-    blunder: ['NO. No no no. You had a FORK. A FORK! I trusted you!', 'Pause the footage. Rewind. Look at what you\'ve done.', 'That move will be studied. As a warning.'],
-    bigcap: ['And the specimen loses a major organ. Nature is cruel.', 'I\'ll be taking that. Thank you for your donation.', 'Mwah-ha— ahem. That\'s mine now.'],
-    captured: ['How DARE you. That piece had a family.', 'A minor setback in my magnificent arc.', 'You will regret that in approximately four moves.'],
-    check: ['Check. Your king is sweating. I can see it from here.', 'Knock knock. It\'s the plot twist.', 'Check. The documentary music swells.'],
-    think: ['Let me savor this. Villains don\'t rush.', 'Calculating the most humiliating line...', 'Shh. I\'m narrating in my head.'],
-    win: ['MWAHAHAHA! And THAT is how the documentary ends!', 'Roll credits. Cue the evil laughter. MWAHAHAHA!', 'Another victim for the highlight reel. Delicious.'],
-    lose: ['Impossible! The script said I WIN!', 'Cut the cameras. CUT THEM. This never happened.', 'You have... bested me. I\'ll return in the sequel.'],
-    draw: ['A draw? The worst possible ending. No one will watch this.', 'Neither hero nor villain wins. How very indie.'],
-    decline: ['A draw? While I\'m winning the narrative? No.'],
-    mate: ['I see it. Oh, I SEE it. Gaze upon your doom.'],
-    retry: 'Back for the sequel? The villain always gets a sequel.' } },
+    taunt: ["I'm just a chill guy who can improve your chess game.", "I sleep under your parents' bed. I whisper chess moves.", "Do not sleep. I do not want you to sleep.", "I am behind you.", "ROOK.", "Don't go to the woods. Come to the boiler room instead.", "I swear it was six bishops."],
+    start: ["Hi. I'm just a chill guy who can improve your chess game.", "I'm normal. I'm a normal chess teacher. Play your move.", "Welcome to the lesson. The lesson is fear.", "I will make videos where I deny your spirit.", "Every move you take is another step closer. Go ahead. Move.", "I've been waiting in the boiler room. For hours. For you.", "Let's have a fun, chill, educational game. ROOK.", "Tonight's lesson: the opening. Tomorrow's lesson: I come to your house.", "Shake hands. Your hand is cold. Good.", "I am the coach now. I have always been the coach."],
+    good: ["Hm. Good move. I will remember it. I remember everything.", "Correct. That makes me very angry, but correct.", "Nice. I will put that in the video. Then I will delete the video.", "You found it. Nobody finds it. Who told you?", "Okay. I respect it. I don't like it. I respect it.", "That was so good I have to go lie under a bed for a minute.", "Strong. You are still not a GM.", "Wow. You learned something. From who. FROM WHO.", "Good move. Don't get comfortable. Comfortable people sleep.", "That was a real chess move. I am shaking. Not from fear. From ROOK."],
+    blunder: ["I am behind you.", "Oh. Oh no. Look behind your queen. No, further behind.", "That move just walked into the woods. I told you not to go to the woods.", "You hung it. I'll review this at 3 AM. You'll be awake for it.", "Every mistake is another step closer. I come to your house.", "Put it in reverse. Get out of there. Too late.", "Don't talk to the man at the gas station. Also don't play that move.", "You are not a GM. You are not an IM. You are barely an M.", "Worst move of the night. I swear on six bishops.", "This is going in the thumbnail. Red arrow. Big circle. Your face.", "Blunder. Delicious blunder. Chill guy noises.", "I saw that coming from under the bed."],
+    bigcap: ["ROOK! Wait. It doesn't matter what it was. ROOK!", "Mine. Everything is mine. The rook. The bed. The basement.", "I take that. I take it to the woods.", "Thank you for the donation. Chill guy tax.", "That piece is under my bed now. With the others.", "Captured. I will whisper its name at night.", "Big piece. Big fear. Small you.", "ROOK ROOK ROOK.", "One more step closer. I come to your house.", "You will not see that piece again. Don't go looking for it."],
+    captured: ["That's fine. I have six bishops. I swear it was six bishops.", "You took it. Now I can't sleep. Now YOU can't sleep.", "How dare you. That piece was a chill guy.", "It was a sacrifice. Everything is a sacrifice. ROOK.", "I'm not upset. I'm under the bed being not upset.", "You think that was free? Nothing in the boiler room is free.", "Interesting. I will make a video denying this happened.", "My piece. My poor piece. It had a whole channel.", "Okay. Write down what you just did. Then burn the paper.", "That doesn't count. I was blinking."],
+    check: ["Check. I am behind you.", "Check. Do not sleep.", "Knock knock. It's the chill guy. Check.", "Check. Put it in reverse, king. Get out of there.", "Check. I can hear your king breathing.", "Check. Your king is not a GM either.", "Check! ROOK! That's not a rook. Doesn't matter. ROOK!", "Check. Don't go to the woods, king."],
+    think: ["Shh. I'm whispering chess moves to your parents.", "Hold on. Counting bishops. One, two... six. Six bishops.", "Thinking. Not sleeping. Never sleeping.", "Calculating. In my head there is only ROOK.", "So we beat on, boats against the current... anyway. Rook.", "In my younger and more vulnerable years my father gave me some advice: ROOK.", "Let me look at this from under the bed. Better angle.", "Deciding which of your pieces lives. None. I decided.", "One second. The man at the gas station is texting me.", "Hmm. Hmm. HMM. Okay.", "Is someone behind ME now? No. Good."],
+    win: ["ROOK ROOK ROOK ROOK ROOK.", "Checkmate. Now go to sleep. Just kidding. Never sleep.", "Lesson complete. The fee is your soul. Chill guy discount applied.", "I said I could improve your chess game. I lied. I improved mine.", "And so it ends. Boats against the current. ROOK.", "GG. I'll be under your bed if you want a rematch. Or if you don't.", "Like and subscribe. Or I come to your house.", "Another one for the thumbnail. Big red arrow. Your king.", "I am behind you. I was always behind you. ROOK.", "You are not a GM. Tonight you are not even awake."],
+    lose: ["No. NO. That was not six bishops. Who counted. WHO COUNTED.", "I deny this. I will make a video where I deny this.", "Fine. You win. I'm going back under the bed.", "This never happened. Don't tell the man at the gas station.", "You beat me. Now I really can't sleep.", "Impossible. I'm a chill guy. Chill guys don't lose.", "The green light at the end of the dock... it's gone. ROOK...", "Rematch. Not now. At 3 AM. You'll know."],
+    draw: ["A draw. Nobody sleeps tonight.", "Draw. Like the curtains. Close them. I'm outside.", "Neither of us wins. Both of us stay awake. Perfect.", "A draw? With six bishops I would have won. I swear it was six.", "Half a point. Half a rook. Half a ROO—"],
+    decline: ["A draw? No. I'm a chill guy, not a quitter.", "No draws. Only ROOK.", "Draw offer denied. Go back to the woods.", "You want to stop? Nobody stops. Nobody sleeps."],
+    mate: ["I see it. Oh, I see it. Don't turn around.", "It's over. Put it in reverse. It won't help.", "Mate is coming. ROOK is coming. Same thing.", "Every move you make is another step closer."],
+    castle: ["Castling? Coward. Tuck your king in. He still won't sleep.", "You castled. You think walls stop me? I live in the walls.", "COWARD. Hide the king. I know where the castle is.", "Castle all you want. I'm already inside.", "Oh, we're hiding now? Coward move.", "Running to the corner? That's where I sleep.", "Coward castle detected. Chill guy is disappointed."],
+    rook: ["You touched the rook. Why did you touch the rook.", "Don't touch the rook. The rook is MINE. ROOK.", "ROOK! You moved the ROOK!", "Who said you could move that rook. Put it back. Don't put it back.", "Rook move. I felt that one in my bed.", "That rook belongs to me spiritually."],
+    item: ["Look what I found under your parents' bed.", "A little gift. From the man at the gas station.", "Chill guy item. Not suspicious. Totally normal.", "I brought this back from the woods.", "Six bishops couldn't do it, so I brought this."],
+    intro: "Hello. I'm just a chill guy who can improve your chess game. I've been living under your parents' bed for a while now. Sit down. Do not sleep.",
+    retry: "Back already? I knew you wouldn't sleep." } },
 { id: 'landlord', items: true, name: 'The Landlord', short: 'THE LANDLORD', elo: '2000+', tag: 'final boss · owns the house', unlock: 'A', delay: 900, resign: true,
   room: 'The landlord\'s office', time: '3:51 AM',
   ai: { depth: 8, time: 2200, q: 10, noise: 0, sty: {} },
@@ -249,7 +251,7 @@ const STORY = [
   { bot: 'ra', scene: '1:22 AM. Somebody called the RA. The RA showed up with a clipboard, a whistle, and a travel chess set.' },
   { bot: 'dj', scene: '1:58 AM. The bass is so loud the pieces vibrate across the board. The DJ points at you and mouths "you\'re next."' },
   { bot: 'sloane', scene: '2:36 AM. Behind a bead curtain it\'s quiet. One lamp, one board, one girl who hasn\'t lost all night.' },
-  { bot: 'gotham', scene: '3:14 AM. The pipes hiss. A spotlight clicks on. Someone has been narrating your whole night.' },
+  { bot: 'gotham', scene: '3:14 AM. The pipes hiss. A man in a hoodie sits very still, smiling. He says he is just a chill guy.' },
   { bot: 'landlord', scene: '3:51 AM. A door you never noticed. A desk, a ledger, a ring of keys. The owner of the house.' },
 ];
 const ENDING = ['4:12 AM. The bulb stops flickering. The bass cuts out. Every face in the basement turns to you.', 'Somebody starts a slow clap. It does not stop.', 'You run the basement now.'];

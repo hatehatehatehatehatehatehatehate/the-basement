@@ -4,7 +4,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const wp = x => 1 / (1 + Math.pow(10, -x / 400)); // eval -> win chance
 const PNAME = { 1: 'pawn', 2: 'knight', 3: 'bishop', 4: 'rook', 5: 'queen', 6: 'king' };
 DATA.FAIRY.forEach(f => PNAME[E.T[f.l]] = f.name);
-const SCRIB = { steve: 'zzz', tyler: 'TYLER W', kevin: 'KEVIN #1', ra: 'WRITTEN UP', dj: 'DROPPED', sloane: 'gg', gotham: 'MWAHAHA', landlord: 'EVICTED' };
+const SCRIB = { steve: 'zzz', tyler: 'TYLER W', kevin: 'KEVIN #1', ra: 'WRITTEN UP', dj: 'DROPPED', sloane: 'gg', gotham: 'ROOK ROOK', landlord: 'EVICTED' };
 const boardEl = $('#board');
 let G = null, SQ = {}, PCS = {}, curSq = 0x14, hov = -1, drag = null, moodT = 0;
 
@@ -239,7 +239,7 @@ function useItem(c, k) { // c = side using it. returns true if the item was spen
   } else if (id === 'skip') { g.skip[c] = true; say('SKIP ARMED'); Snd.blip(); }
   g.items[c].splice(k, 1); renderItems();
   announce(`${mine ? 'You' : g.bot.short} used ${DATA.ITEMS[id].name}`);
-  if (!mine) setMood('smirk');
+  if (!mine) { setMood('smirk'); react('item', 'smirk'); }
   if (sq >= 0) {
     renderPieces(); burst(sq); shake(6);
     if (id === 'domino') { Snd.cap(E.P); say('TOPPLED'); if (mine) react('captured', 'sweat'); } else { Snd.promote(); burst(sq, 'ring'); say('KING ME!'); }
@@ -283,6 +283,8 @@ function judge(prev, ev, m, cap, moved) {
   else if (drop <= 0.02 && g.moves.length > 8 && Math.random() < 0.22) { g.marks[i] = '!'; react('good', 'sweat'); }
   else said = false;
   if (!said && g.bot.lines.queen && !g.saidQ && Math.abs(moved) === E.Q && g.moves.length <= 10) { g.saidQ = 1; react('queen', 'rage'); said = true; }
+  if (!said && (m >> 19) === 3 && g.bot.lines.castle) { react('castle', 'smirk'); said = true; }
+  if (!said && Math.abs(moved) === E.R && g.bot.lines.rook && Math.random() < 0.4) { react('rook', 'rage'); said = true; }
   if (!said && cap && E.VAL[Math.abs(cap)] >= 300) react('captured', 'rage');
   renderSide();
 }
