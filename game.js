@@ -4,7 +4,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const wp = x => 1 / (1 + Math.pow(10, -x / 400)); // eval -> win chance
 const PNAME = { 1: 'pawn', 2: 'knight', 3: 'bishop', 4: 'rook', 5: 'queen', 6: 'king' };
 DATA.FAIRY.forEach(f => PNAME[E.T[f.l]] = f.name);
-const SCRIB = { steve: 'zzz', tyler: 'TYLER W', kevin: 'KEVIN #1', ra: 'WRITTEN UP', dj: 'DROPPED', sloane: 'gg', gotham: 'ROOK ROOK', landlord: 'EVICTED' };
+const SCRIB = { steve: 'zzz', tyler: 'TYLER W', kevin: 'KEVIN #1', ra: 'WRITTEN UP', dj: 'DROPPED', sloane: 'gg', gotham: 'ROOK ROOK', alien: 'ABDUCTED', landlord: 'EVICTED' };
 const boardEl = $('#board');
 let G = null, SQ = {}, PCS = {}, curSq = 0x14, hov = -1, drag = null, moodT = 0;
 

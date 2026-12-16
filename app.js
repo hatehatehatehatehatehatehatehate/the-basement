@@ -2,9 +2,10 @@
 const KEY = 'basement.v1', BUDGET = 34;
 const STD_L = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'], ALL_FAIRY = DATA.FAIRY.map(f => f.l);
 const defaults = () => ({ unl: ['X'], story: 0, streak: 0, wins: 0, beat: {}, vol: 0.7, mute: false, rfx: matchMedia('(prefers-reduced-motion: reduce)').matches,
-  warned: false, cheat: false, noBudget: false, botEdit: false, load: STD_L.slice(), botLoad: STD_L.slice(), side: 'w', mode: 'casual' });
+  warned: false, cheat: false, found: {}, noBudget: false, botEdit: false, load: STD_L.slice(), botLoad: STD_L.slice(), side: 'w', mode: 'casual' });
 let save = defaults(), screen = 'title';
 try { save = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* private mode: play without saving */ }
+if (save.rook) save.found.gotham = 1; // older saves found him as save.rook
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* storage full or blocked */ } }
 const palette = () => ['N', 'B', 'R', 'Q'].concat(ALL_FAIRY.filter(l => save.unl.includes(l)));
 const fixRank = L => STD_L.map((d, i) => i === 4 ? 'K' : palette().includes(L[i]) ? L[i] : d); // never keep a piece you no longer own
@@ -44,7 +45,7 @@ $('#home').onclick = () => { Snd.ui(); if (screen === 'game' && G && !G.over) co
 // ---------- title ----------
 document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { Snd.ui(); if (b.dataset.go === 'quick') quick(); else show(b.dataset.go); }; });
 function quick() { const pool = DATA.BOTS.filter(b => !locked(b) && !hidden(b)); begin(pool[Math.random() * pool.length | 0], null, Math.random() < 0.5 ? 1 : -1, 'casual', true); }
-const hidden = b => b.id === 'gotham' && !save.rook && !save.cheat; // typing ROOK on the title screen finds him
+const hidden = b => b.secret && !save.found[b.id] && !save.cheat; // typing one of b.secret on the title screen finds him
 const nextRoom = i => { while (DATA.STORY[i] && hidden(DATA.bot(DATA.STORY[i].bot))) i++; return i; }; // story skips his boiler room while he's hidden
 const locked = b => b.id === 'landlord' && !save.cheat && nextRoom(save.story) < 5;
 const botRank = () => save.cheat && save.botEdit ? save.botLoad.slice() : STD_L.slice();
@@ -202,17 +203,17 @@ $('#cReset').onclick = () => confirmBox('Wipe all progress and unlocks?', () => 
   toast('<div>PROGRESS WIPED<small>new night, who dis</small></div>');
 });
 
-// ---------- keys: KEG, konami, ROOK, escape, cutscenes ----------
+// ---------- keys: KEG, konami, secret bot codes, escape, cutscenes ----------
 const KONAMI = 'ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a';
 let keys = [];
 addEventListener('keydown', e => {
   if (e.target.matches && e.target.matches('input')) return;
-  keys = keys.concat(e.key.length === 1 ? e.key.toLowerCase() : e.key).slice(-10);
+  keys = keys.concat(e.key.length === 1 ? e.key.toLowerCase() : e.key).slice(-12);
   const s = keys.join(' ');
-  if (s.endsWith('k e g') || s === KONAMI) { keys = []; Snd.init(); if (!$('#door').classList.contains('on')) openCheat(); }
-  if (s.endsWith('r o o k') && screen === 'title') {
-    keys = []; save.rook = true; persist(); Snd.init(); Snd.slam();
-    toast(`<div class="ava" style="width:46px">${DATA.face('gotham', 'smirk')}</div><div>I AM BEHIND YOU<small>Evil Gotham joined the roster.</small></div>`);
+  if (s.endsWith('k e g') || s.endsWith(KONAMI)) { keys = []; Snd.init(); if (!$('#door').classList.contains('on')) openCheat(); }
+  if (screen === 'title') for (const b of DATA.BOTS) if (b.secret && b.secret.some(c => s.endsWith([...c].join(' ')))) {
+    keys = []; save.found[b.id] = 1; persist(); Snd.init(); Snd.slam();
+    toast(`<div class="ava" style="width:46px">${DATA.face(b.id, 'smirk')}</div><div>${b.reveal || b.short}<small>${b.name} joined the roster.</small></div>`);
   }
   if (e.key === 'Escape') for (const id of ['confirm', 'cheat', 'loadout']) if ($('#' + id).classList.contains('on')) { closeModal(id); break; }
   if ($('#cut').classList.contains('on') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextCut(); }
