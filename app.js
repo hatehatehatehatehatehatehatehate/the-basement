@@ -256,5 +256,5 @@ function boot(data) {
   $('#enterRfx').onclick = () => enter(true);
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => G && !G.over ? { g: { bot: G.bot.id, me: G.me, mode: G.mode, story: G.story, setup: G.setupL, moves: G.moves.slice(), items: { 1: G.items[1].slice(), '-1': G.items[-1].slice() }, log: G.log.slice(), top: G.top, skip: { ...G.skip } } } : {});
+if (hot && hot.snapshot) hot.snapshot(() => G && !G.over ? { g: { bot: G.bot.id, me: G.me, mode: G.mode, story: G.story, setup: G.setupL, moves: G.moves.slice(), items: { 1: G.items[1].slice(), '-1': G.items[-1].slice() }, log: G.log.slice(), top: G.top, skip: { ...G.skip }, evs: G.evs.slice(), best: G.best.slice() } } : {});
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});

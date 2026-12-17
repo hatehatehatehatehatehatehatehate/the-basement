@@ -1,7 +1,6 @@
 /* THE BASEMENT: the board, the bots, the big moments. */
 const E = Engine, $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const wp = x => 1 / (1 + Math.pow(10, -x / 400)); // eval -> win chance
 const PNAME = { 1: 'pawn', 2: 'knight', 3: 'bishop', 4: 'rook', 5: 'queen', 6: 'king' };
 DATA.FAIRY.forEach(f => PNAME[E.T[f.l]] = f.name);
 const SCRIB = { steve: 'zzz', tyler: 'TYLER W', kevin: 'KEVIN #1', ra: 'WRITTEN UP', dj: 'DROPPED', sloane: 'gg', gotham: 'ROOK ROOK', alien: 'ABDUCTED', landlord: 'EVICTED' };
@@ -111,7 +110,7 @@ boardEl.addEventListener('pointerup', e => {
 boardEl.addEventListener('pointercancel', () => { if (drag) { drag.el.classList.remove('drag'); snapBack(drag.s); drag = null; } });
 boardEl.addEventListener('pointerleave', () => G && !drag && hover(-1));
 boardEl.addEventListener('keydown', e => {
-  if (!G) return;
+  if (!G || G.revAt != null) return;
   let [c, r] = xy(curSq);
   const k = e.key;
   if (k === 'Enter' || k === ' ') { e.preventDefault(); return keyAct(); }
@@ -199,12 +198,7 @@ function onPoints(res, pts) {
 const PTS_RULE = 'Points: capture = piece value, check +2, combo xN +N. A draw goes to whoever has more. Lose on the board with double their points (and 10+ more) and you still win.';
 
 // ---------- items: one-use pieces from other games. a log entry replays a lasting effect, so undo and resume rebuild it ----------
-function applyItem(g, e) {
-  if (e.pts) { g.pts[e.c ?? g.me] += e.pts; return; }
-  const st = g.st;
-  if (e.pass) st.side = -st.side; else st.b[e.s] = e.v;
-  st.ep = -1; st.hash = E.hashOf(st); st.reps.push(st.hash);
-}
+function applyItem(g, e) { if (e.pts) g.pts[e.c ?? g.me] += e.pts; else editBoard(g.st, e); }
 function useEntry(g, e) { g.log.push(e); applyItem(g, e); }
 const randItem = c => { const k = Object.keys(DATA.ITEMS).filter(id => c === G.me || id !== 'glass'); return k[Math.random() * k.length | 0]; }; // bots see threats already
 function deal() {
@@ -264,13 +258,13 @@ async function threat() { // the move the bot would play if it were its turn now
 $('#items').onclick = e => { const b = e.target.closest('button'); if (b && canMove()) useItem(G.me, +b.dataset.k); };
 
 async function analyse(m, side, cap, moved) {
-  const g = G, gen = g.gen, ply = g.moves.length;
+  const g = G, gen = g.gen, ply = g.moves.length, stm = g.st.side; // side to move when asked: a slow answer can land after the next move
   if (side === g.me) g.busy = true;
   const r = await ask(g.st, { depth: 5, time: 220, q: 8 });
   if (g !== G || gen !== g.gen || g.over) return;
   const mate = Math.abs(r.score) > AI.MATE - 200 ? Math.ceil((AI.MATE - Math.abs(r.score)) / 2) : 0;
-  const ev = Math.max(-2000, Math.min(2000, r.score * g.st.side)), prev = g.ev;
-  g.ev = ev; g.evs[ply] = ev; evalBar(ev, mate);
+  const ev = Math.max(-2000, Math.min(2000, r.score * stm)), prev = g.ev;
+  g.ev = ev; g.evs[ply] = ev; g.best[ply] = r.move; evalBar(ev, mate);
   if (side === g.me) judge(prev, ev, m, cap, moved);
   if (ply !== g.moves.length) return; // a newer move already took the turn
   if (g.st.side !== g.me) botTurn(); else if (side === g.me) { g.busy = false; renderSide(); }
@@ -279,7 +273,7 @@ function judge(prev, ev, m, cap, moved) {
   const g = G, me = g.me, i = g.sans.length - 1, drop = wp(me * prev) - wp(me * ev);
   let said = true;
   if (drop >= 0.18) { g.blunders++; g.marks[i] = '??'; Snd.scratch(); Snd.crowd('ooh'); react('blunder', 'smirk'); }
-  else if (drop <= 0.03 && wp(me * prev) > 0.2 && isSac(m, cap)) { g.brill++; g.marks[i] = '!!'; brilliant(m >> 7 & 127); react('good', 'sweat'); } // no '!!' once the game is already gone
+  else if (drop <= 0.03 && wp(me * prev) > 0.2 && isSac(m, cap, G.st, me)) { g.brill++; g.marks[i] = '!!'; brilliant(m >> 7 & 127); react('good', 'sweat'); } // no '!!' once the game is already gone
   else if (drop <= 0.02 && g.moves.length > 8 && Math.random() < 0.22) { g.marks[i] = '!'; react('good', 'sweat'); }
   else said = false;
   if (!said && g.bot.lines.queen && !g.saidQ && Math.abs(moved) === E.Q && g.moves.length <= 10) { g.saidQ = 1; react('queen', 'rage'); said = true; }
@@ -287,13 +281,6 @@ function judge(prev, ev, m, cap, moved) {
   if (!said && Math.abs(moved) === E.R && g.bot.lines.rook && Math.random() < 0.4) { react('rook', 'rage'); said = true; }
   if (!said && cap && E.VAL[Math.abs(cap)] >= 300) react('captured', 'rage');
   renderSide();
-}
-function isSac(m, cap) { // left a piece en prise on purpose (to something cheaper, or undefended) and the eval held
-  const st = G.st, t = m >> 7 & 127, v = E.VAL[Math.abs(st.b[t])];
-  if (v < 300 || E.VAL[Math.abs(cap)] + 50 >= v) return false;
-  let any = false, minA = 1e9;
-  for (const x of E.gen(st, true, [])) if ((x >> 7 & 127) === t) { any = true; const a = Math.abs(st.b[x & 127]); if (a !== E.K) minA = Math.min(minA, E.VAL[a]); }
-  return any && (!E.attacked(st.b, t, G.me) || minA + 50 < v);
 }
 function book(g) { // opening bias: '*' = any move
   const lines = g.bot.book?.[g.me > 0 ? 'b' : 'w']; // beginner bots have no book
@@ -324,10 +311,11 @@ async function botTurn() {
 
 // ---------- side panel ----------
 function renderSide() {
-  const g = G, last = g.sans.length - 1, cell = i => g.sans[i] ? `<span${i === last ? ' class="cur"' : ''}>${g.sans[i]}${g.marks[i] || ''}</span>` : '<span></span>';
+  const g = G, last = g.revAt != null ? g.revAt - 1 : g.sans.length - 1, cell = i => g.sans[i] ? `<span data-i="${i}"${i === last ? ' class="cur"' : ''}>${g.sans[i]}${g.marks[i] || ''}</span>` : '<span></span>';
   let h = '';
   for (let i = 0; i < g.sans.length; i += 2) h += `<li><span class="n">${i / 2 + 1}.</span>${cell(i)}${cell(i + 1)}</li>`;
-  const ml = $('#moves'); ml.innerHTML = h; ml.scrollTop = ml.scrollHeight;
+  const ml = $('#moves'); ml.innerHTML = h;
+  if (g.revAt != null) ml.querySelector('.cur')?.scrollIntoView({ block: 'nearest' }); else ml.scrollTop = ml.scrollHeight;
   const pts = c => g.caps[c].reduce((a, t) => a + E.PTS[t], 0), diff = pts(g.me) - pts(-g.me);
   const tag = c => `<b class="pts" title="${PTS_RULE}">${g.pts[c]} PTS</b>`;
   const row = c => g.caps[c].slice().sort((a, b) => E.VAL[b] - E.VAL[a]).map(t => DATA.piece(t, -c)).join('');
@@ -413,8 +401,10 @@ function scribble() {
 // ---------- game over ----------
 function endGame(res, mover) {
   const g = G; if (g.done) return;
+  if (mover !== undefined) g.evs[g.moves.length] = res.win * 2000; // ended by a move: mate or a dead draw, no search needed
   res = onPoints(res, g.pts);
-  g.over = g.done = true; g.busy = false; select(-1); renderSide(); resetWorker();
+  g.over = g.done = true;
+  try { g.rev = review(g); g.marks = {}; g.rev.rank.forEach((r, i) => { if (MARK[r]) g.marks[i] = MARK[r]; }); } catch (e) { g.rev = null; console.error(e); } // a review bug must not block the result screen g.busy = false; select(-1); renderSide(); resetWorker();
   const win = res.win === g.me, loss = res.win === -g.me, mate = res.why === 'checkmate', newU = [];
   const un = l => { if (!save.unl.includes(l)) { save.unl.push(l); newU.push(l); } };
   if (win) {
@@ -455,14 +445,45 @@ function showResult() {
   $('#rWhy').textContent = `${r.win ? 'You beat' : r.loss ? 'You lost to' : 'You drew with'} ${g.bot.name} ${r.why === 'points' ? `on points, ${g.pts[me]}–${g.pts[-me]} (${r.board} on the board)` : `by ${r.why}`}.`;
   $('#rFlaw').classList.toggle('on', r.win && !g.blunders);
   const stats = [['Moves', Math.ceil(g.moves.length / 2)], ['Captures', g.caps[me].length], ['Points', `${g.pts[me]}–${g.pts[-me]}`],
-    ['Best combo', 'x' + g.maxCombo], ['Brilliant', g.brill], ['Blunders', g.blunders], ['Hints', g.hints], ['Time', `${secs / 60 | 0}:${String(secs % 60).padStart(2, '0')}`]];
+    ['Best combo', 'x' + g.maxCombo], ['Hints', g.hints], ['Time', `${secs / 60 | 0}:${String(secs % 60).padStart(2, '0')}`]];
   $('#rStats').innerHTML = stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('#rRev').innerHTML = g.rev ? reviewCard(g) : ''; $('#rReview').hidden = !g.rev;
   $('#rNext').hidden = g.story == null;
   $('#rNext').textContent = r.win ? (g.story >= DATA.STORY.length - 1 ? 'The ending' : 'Next room') : 'Retry';
   $('#rAgain').hidden = g.story != null;
   openModal('result');
   r.newU.forEach((l, i) => setTimeout(() => unlockToast(l), 600 + i * 1000));
 }
+
+// ---------- game review: rank every move from the evals kept during the game, chess.com style ----------
+function reviewCard(g) {
+  const rv = g.rev, me = g.me, n = g.moves.length, cnt = (r, c) => rv.rank.filter((x, i) => x === r && g.by[i] === c).length;
+  const acc = c => rv.acc[c].length ? Math.round(rv.acc[c].reduce((a, b) => a + b) / rv.acc[c].length) + '%' : '–'; // shortcut: plain mean; lichess also weights by volatility
+  const pts = []; for (let i = 0; i <= n; i++) if (g.evs[i] != null) pts.push([n ? i / n * 100 : 0, 20 - 18 * (2 * wp(me * g.evs[i]) - 1)]);
+  const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L');
+  const svg = pts.length < 2 ? '' : `<svg class="egraph" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Who was winning, move by move. Above the line, you were ahead."><path class="ar" d="M${pts[0][0]},20L${line}L${pts[pts.length - 1][0].toFixed(1)},20Z"/><path class="mid" d="M0 20H100"/><path class="ln" d="M${line}"/></svg>`;
+  return svg + `<table class="rtab"><tr><th></th><th>You</th><th>${g.bot.short}</th></tr><tr><td>Accuracy</td><td>${acc(me)}</td><td>${acc(-me)}</td></tr>`
+    + RANKS.filter(([r]) => cnt(r, me) + cnt(r, -me)).map(([r, s]) => `<tr><td>${r} <b>${s}</b></td><td>${cnt(r, me)}</td><td>${cnt(r, -me)}</td></tr>`).join('') + '</table>';
+}
+function reviewAt(k) { // show the board after move k-1, its rank and the better move
+  const g = G, rv = g.rev, i = Math.max(0, Math.min(g.moves.length, k)) - 1, m = g.moves[i];
+  g.revAt = i + 1; g.st = E.load(E.dump(rv.pos[i + 1])); renderPieces(); select(-1);
+  if (m != null) lastMove(m & 127, m >> 7 & 127); else mark('lm');
+  mark('chk', E.inCheck(g.st) ? [g.st.ksq[g.st.side > 0 ? 0 : 1]] : []);
+  mark('best', rv.best[i] ? [rv.best[i] & 127, rv.best[i] >> 7 & 127] : []);
+  if (g.evs[i + 1] != null) evalBar(g.evs[i + 1]);
+  const t = m == null ? 'Start position' : `${(i >> 1) + 1}${i % 2 ? '...' : '.'} ${g.sans[i]} · ${rv.rank[i] || (g.log.some(e => e.ply === i && e.s != null) ? 'not ranked (item used)' : 'not ranked')}${rv.bestSan[i] ? ` · best was ${rv.bestSan[i]}` : ''}`;
+  $('#rvTxt').textContent = t; announce(t); renderSide();
+}
+$('#rReview').onclick = () => { closeModal('result'); $('.side').classList.add('rv'); boardEl.querySelector('.scrib').innerHTML = ''; reviewAt(G.moves.length); }; // the loss scribble would hide the board
+$('#rvPrev').onclick = () => reviewAt(G.revAt - 1);
+$('#rvNext').onclick = () => reviewAt(G.revAt + 1);
+$('#rvDone').onclick = () => openModal('result');
+$('#moves').addEventListener('click', e => { const s = e.target.closest('[data-i]'); if (s && G && G.revAt != null) reviewAt(+s.dataset.i + 1); });
+addEventListener('keydown', e => {
+  if (!G || G.revAt == null || document.querySelector('.modal.on') || !/^Arrow(Left|Right)$/.test(e.key)) return;
+  e.preventDefault(); reviewAt(G.revAt + (e.key === 'ArrowLeft' ? -1 : 1));
+});
 
 // ---------- start, undo, hint, draw, resign ----------
 function startGame(o) { // o: {bot, me 1|-1, mode, setup:{w,b} letters, story index|null, moves?}
@@ -471,7 +492,7 @@ function startGame(o) { // o: {bot, me 1|-1, mode, setup:{w,b} letters, story in
   const pm = [E.Q, E.R, E.B, E.N].concat(save.unl.map(T)), pb = [E.Q, E.R, E.B, E.N].concat([...new Set(botL.map(T).filter(t => t > 6))]);
   const setup = { w: o.setup.w.map(T), b: o.setup.b.map(T), pw: o.me > 0 ? pm : pb, pb: o.me > 0 ? pb : pm };
   G = { bot: o.bot, me: o.me, mode: o.mode, story: o.story ?? null, setup, setupL: o.setup, st: E.create(setup), moves: [], sans: [], marks: {},
-    caps: { 1: [], '-1': [] }, ev: 0, evs: [0], pts: { 1: 0, '-1': 0 }, run: { 1: 0, '-1': 0 }, items: { 1: [], '-1': [] }, log: o.log || [], top: o.top || 0, skip: { 1: false, '-1': false }, by: [], maxCombo: 0, blunders: 0, brill: 0, hints: 0, gen: 1, sel: -1, busy: false, over: false, t0: Date.now() };
+    caps: { 1: [], '-1': [] }, ev: 0, evs: o.evs ? o.evs.slice() : [0], best: o.best ? o.best.slice() : [], pts: { 1: 0, '-1': 0 }, run: { 1: 0, '-1': 0 }, items: { 1: [], '-1': [] }, log: o.log || [], top: o.top || 0, skip: { 1: false, '-1': false }, by: [], maxCombo: 0, blunders: 0, brill: 0, hints: 0, gen: 1, sel: -1, busy: false, over: false, t0: Date.now() };
   G.npm0 = setup.w.concat(setup.b).reduce((a, t) => a + E.VAL[t], 0);
   $('#gAva').innerHTML = DATA.face(o.bot.id); $('#gName').textContent = o.bot.name; $('#gElo').textContent = `${o.bot.elo} · ${o.bot.tag}`;
   $('#bub').classList.remove('on'); $('#dark').classList.remove('on'); $('#bigface').classList.remove('on'); boardEl.classList.remove('check');
@@ -480,6 +501,7 @@ function startGame(o) { // o: {bot, me 1|-1, mode, setup:{w,b} letters, story in
   else if (o.items) G.items = { 1: o.items[1].slice(), '-1': o.items[-1].slice() };
   else { G.items[o.me] = [randItem(o.me), randItem(o.me)]; if (o.bot.items) G.items[-o.me] = [randItem(-o.me), randItem(-o.me)]; }
   if (o.skip) G.skip = typeof o.skip === 'object' ? { ...o.skip } : { [o.me]: true, [-o.me]: false };
+  $('.side').classList.remove('rv');
   buildBoard(); renderItems();
   if (o.moves && o.moves.length) { G.moves = o.moves.slice(); rebuild(); } else { G.legal = E.legal(G.st); renderSide(); evalBar(0); }
   show('game'); Snd.start(); intensity();
@@ -499,7 +521,7 @@ function rebuild() { // replay the move list from the setup (undo and resume use
   at(g.moves.length);
   for (const k in g.marks) if (k >= g.sans.length) delete g.marks[k];
   g.legal = E.status(g.st).moves || [];
-  g.evs.length = g.moves.length + 1; g.ev = g.evs[g.moves.length] ?? 0;
+  g.evs.length = g.best.length = g.moves.length + 1; g.ev = g.evs[g.moves.length] ?? 0;
   renderPieces(); select(-1);
   const lm = g.moves[g.moves.length - 1];
   if (lm) lastMove(lm & 127, lm >> 7 & 127); else mark('lm');

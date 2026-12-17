@@ -164,6 +164,7 @@
       <ol id="moves" class="moves" aria-label="Moves"></ol>
       <div class="caps" id="capBot"></div>
       <div class="items" id="items" aria-label="Your items"></div>
+      <div class="rev" aria-label="Game review"><button id="rvPrev" aria-label="Previous move">‹</button><span id="rvTxt"></span><button id="rvNext" aria-label="Next move">›</button><button id="rvDone">Results</button></div>
       <div class="ctrl">
         <button id="bHint">Hint</button><button id="bUndo">Undo</button><button id="bDraw">Offer draw</button><button id="bResign">Resign</button>
       </div>
@@ -241,8 +242,9 @@
     <h2 id="rTitle"></h2>
     <p id="rWhy" class="sub"></p>
     <div id="rFlaw">FLAWLESS</div>
+    <div id="rRev"></div>
     <dl id="rStats"></dl>
-    <div class="row"><button id="rNext" class="big">Next room</button><button id="rAgain">Rematch</button><button id="rMenu">Menu</button></div>
+    <div class="row"><button id="rNext" class="big">Next room</button><button id="rReview">Review</button><button id="rAgain">Rematch</button><button id="rMenu">Menu</button></div>
   </div>
 </div>
 
@@ -251,6 +253,7 @@
 
 <script src="engine.js"></script>
 <script src="ai.js"></script>
+<script src="review.js"></script>
 <script src="data.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>

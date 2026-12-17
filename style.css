@@ -283,6 +283,22 @@ main{position:absolute;top:56px;left:0;right:0;bottom:0;z-index:10}
 #rFlaw{display:none;font:400 30px var(--disp);background:#fff;color:#000;padding:4px 14px;transform:rotate(-3deg);width:max-content;margin:8px 0}
 #rFlaw.on{display:block;animation:pop2 .6s cubic-bezier(.2,1.7,.4,1)}
 @keyframes pop2{from{transform:rotate(-3deg) scale(2.5);opacity:0}}
+.egraph{display:block;width:100%;height:84px;margin:16px 0 4px;border:1px solid var(--line);background:#050505}
+.egraph .ar{fill:rgba(255,255,255,.2)}
+.egraph .ln{fill:none;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.egraph .mid{stroke:rgba(255,255,255,.35);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.rtab{width:100%;border-collapse:collapse;font:13px var(--mono);margin-top:10px}
+.rtab th{font:400 12px var(--mono);color:var(--g);text-align:right}
+.rtab td{padding:4px 0;border-top:1px solid var(--line);text-align:right}
+.rtab td:first-child,.rtab th:first-child{text-align:left}
+.rev{display:none;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:8px;align-items:center}
+.rev button{padding:8px;font-size:20px}
+#rvDone{font-size:13px}
+#rvTxt{font:12px/1.35 var(--mono);color:#ddd}
+.side.rv .rev{display:grid}
+.side.rv .ctrl,.side.rv .items{display:none}
+.side.rv .moves span[data-i]{cursor:pointer}
+.sq.best{box-shadow:inset 0 0 0 3px rgba(255,255,255,.85)}
 #rStats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 18px;margin:16px 0 0}
 #rStats div{border-top:1px solid var(--line);padding-top:6px}
 #rStats dt{font:12px var(--mono);color:var(--g)}
